@@ -7,33 +7,52 @@ __pycache__/
 # Build & Distribution
 dist/
 build/AssetLens/
+build/work/
 build/*.npz
 build/*.bak
+builds/
+src-tauri/target/
+.cargo/config.toml
 
 # Local Data, Sessions & Secrets
 data/
+sessions/
 eval_swarm/
 logs/
 *.session
 *.session-journal
+*.session*
 .env
 *.log
+debug_trace.log*
+tmp_*.log
 telegram_config.json
 settings.json
 library_config.json
 
 # Large ONNX weights (>100 MB GitHub limit)
 models/*.onnx
+models/shape/**/*.onnx
 models/**/*.onnx
-builds/
-src-tauri/target/
-.cargo/config.toml
-debug_trace.log*
+
+# Local workspace / private / one-off files
+legacy-python/
+tools/
+scratch/
+PROJECT_STATE.md
+docs/CODE_AUDIT.md
+docs/OPTIMIZATION_REPORT.md
+dev_run*.bat
 audit_*.py
-tmp_*.log
 .agents/
 AGENTS.md
 .antigravityignore
-*.pyc
-build/work/
-*.session*
+scripts/sync_to_upload.ps1
+scripts/ship_release.ps1
+scripts/finalize_release_bundle.ps1
+scripts/release_v1.ps1
+scripts/repack_ui_v1.ps1
+scripts/research_github.ps1
+scripts/capture_desktop_screenshots.ps1
+scripts/make_assets.ps1
+scripts/publish_github.ps1

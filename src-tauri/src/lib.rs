@@ -5712,7 +5712,9 @@ mod tests {
         let root = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).parent().unwrap().to_path_buf();
         let data_dir = root.join("data");
         let models_dir = root.join("models");
-        let eval_tmp = PathBuf::from(r"D:\cargo-target\assetlens_eval\swarm_tmp");
+        let eval_tmp = std::env::var_os("ASSETLENS_TEST_OUT")
+            .map(PathBuf::from)
+            .unwrap_or_else(|| std::env::temp_dir().join("assetlens_swarm_tmp"));
         let _ = fs::remove_dir_all(&eval_tmp);
         fs::create_dir_all(&eval_tmp).unwrap();
 
@@ -5879,16 +5881,29 @@ mod tests {
             afails
         );
 
-        // --- BUCKET C & D: 4 Downloads Chairs + Crop-First Left/Right Halves across Modes ---
+        // --- BUCKET C & D: Optional Test Chairs (ASSETLENS_TEST_CHAIR_DIR) + Crop-First Left/Right Halves ---
+        let chair_dir = match std::env::var("ASSETLENS_TEST_CHAIR_DIR").ok().map(PathBuf::from) {
+            Some(d) if d.is_dir() => d,
+            _ => {
+                println!("Skipping Bucket C/D: set ASSETLENS_TEST_CHAIR_DIR to run local chair image probes.");
+                let _ = fs::remove_dir_all(&eval_tmp);
+                return;
+            }
+        };
         let chair_paths = [
-            ("bulk1", Path::new(r"C:\Users\admin\Downloads\bluk chair1.jpg")),
-            ("bulk2", Path::new(r"C:\Users\admin\Downloads\bulkchair2.jpg")),
-            ("small1", Path::new(r"C:\Users\admin\Downloads\small chair1.jpg")),
-            ("small2", Path::new(r"C:\Users\admin\Downloads\small chair2.jpg")),
+            ("bulk1", chair_dir.join("bluk chair1.jpg")),
+            ("bulk2", chair_dir.join("bulkchair2.jpg")),
+            ("small1", chair_dir.join("small chair1.jpg")),
+            ("small2", chair_dir.join("small chair2.jpg")),
         ];
         let mut chair_imgs: Vec<(&str, image::DynamicImage)> = Vec::new();
         for (lbl, p) in &chair_paths {
-            let im = image::open(p).expect("open Downloads test chair");
+            if !p.exists() {
+                println!("Skipping Bucket C/D: missing {}", p.display());
+                let _ = fs::remove_dir_all(&eval_tmp);
+                return;
+            }
+            let im = image::open(p).expect("open test chair image");
             chair_imgs.push((lbl, im));
         }
 
@@ -6176,14 +6191,25 @@ mod tests {
         let root = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).parent().unwrap().to_path_buf();
         let data_dir = root.join("data");
         let models_dir = root.join("models");
-        let eval_tmp = PathBuf::from(r"D:\cargo-target\assetlens_eval\lib_parity_tmp");
+        let eval_tmp = std::env::var_os("ASSETLENS_TEST_OUT")
+            .map(PathBuf::from)
+            .unwrap_or_else(|| std::env::temp_dir().join("assetlens_lib_parity_tmp"));
         let _ = fs::remove_dir_all(&eval_tmp);
         fs::create_dir_all(&eval_tmp).unwrap();
+
+        let lib_dir = match std::env::var("ASSETLENS_TEST_LIB").ok().filter(|s| Path::new(s).is_dir()) {
+            Some(d) => d,
+            None => {
+                println!("Skipping diag_library_search_parity: set ASSETLENS_TEST_LIB to an existing library directory.");
+                let _ = fs::remove_dir_all(&eval_tmp);
+                return;
+            }
+        };
 
         let storage = StorageEngine::open(data_dir).expect("open real data");
         let clip = ClipEngine::load(&models_dir, &eval_tmp).expect("load CLIP");
         let cache = RwLock::new(None);
-        let mut lib_items = load_or_scan_library_cache(&cache, r"D:\LIB", true);
+        let mut lib_items = load_or_scan_library_cache(&cache, &lib_dir, true);
         enrich_library_items_readonly(&mut lib_items, &storage);
         let matched_n = lib_items.iter().filter(|i| i.uid.is_some()).count();
         let mut caps = storage.load_indexed_captions().unwrap_or_default();
@@ -6260,7 +6286,9 @@ mod tests {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).parent().unwrap().to_path_buf();
         let data_dir = root.join("data");
         let models_dir = root.join("models");
-        let eval_tmp = PathBuf::from(r"D:\cargo-target\assetlens_eval\phase1_tmp");
+        let eval_tmp = std::env::var_os("ASSETLENS_TEST_OUT")
+            .map(PathBuf::from)
+            .unwrap_or_else(|| std::env::temp_dir().join("assetlens_phase1_tmp"));
         let _ = fs::remove_dir_all(&eval_tmp);
         fs::create_dir_all(&eval_tmp).unwrap();
 
@@ -6563,15 +6591,15 @@ mod tests {
         fmt_stats("storage.list_channels()", &t_lc);
         fmt_stats("storage.count_pending_index(true)", &t_pi);
 
-        if std::path::Path::new(r"D:\LIB").is_dir() {
+        if let Some(lib_dir) = std::env::var("ASSETLENS_TEST_LIB").ok().filter(|s| Path::new(s).is_dir()) {
             let cache = RwLock::new(None);
             let t_sc = Instant::now();
-            let mut items = load_or_scan_library_cache(&cache, r"D:\LIB", true);
+            let mut items = load_or_scan_library_cache(&cache, &lib_dir, true);
             let scan_ms = t_sc.elapsed().as_secs_f64() * 1000.0;
             let t_en = Instant::now();
             enrich_library_items_readonly(&mut items, &storage);
             let en_ms = t_en.elapsed().as_secs_f64() * 1000.0;
-            println!("[LIB] D:\\LIB scan={} items in {:.1}ms | enrich_readonly = {:.1}ms", items.len(), scan_ms, en_ms);
+            println!("[LIB] scan={} items in {:.1}ms | enrich_readonly = {:.1}ms", items.len(), scan_ms, en_ms);
             let mut t_ls = Vec::new();
             for q in ["chair", "sofa", "table", "floor lamp", "car", "kitchen", "bed", "door"] {
                 let t0 = Instant::now();
@@ -6605,7 +6633,9 @@ mod tests {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).parent().unwrap().to_path_buf();
         let data_dir = root.join("data");
         let models_dir = root.join("models");
-        let eval_tmp = PathBuf::from(r"D:\cargo-target\assetlens_eval\phase1_tail_tmp");
+        let eval_tmp = std::env::var_os("ASSETLENS_TEST_OUT")
+            .map(PathBuf::from)
+            .unwrap_or_else(|| std::env::temp_dir().join("assetlens_phase1_tail_tmp"));
         let _ = fs::remove_dir_all(&eval_tmp);
         fs::create_dir_all(&eval_tmp).unwrap();
 
@@ -6639,16 +6669,16 @@ mod tests {
         let _ = clip.encode_image_bytes(&samples[0]);
         let _ = shape.encode_images_batch(&[&im0], false, false);
 
-        if std::path::Path::new(r"D:\LIB").is_dir() {
+        if let Some(lib_dir) = std::env::var("ASSETLENS_TEST_LIB").ok().filter(|s| Path::new(s).is_dir()) {
             println!("\n=== LIBRARY BREAKDOWN ===");
             let cache = RwLock::new(None);
             let t_sc = Instant::now();
-            let mut items = load_or_scan_library_cache(&cache, r"D:\LIB", true);
+            let mut items = load_or_scan_library_cache(&cache, &lib_dir, true);
             let scan_ms = t_sc.elapsed().as_secs_f64() * 1000.0;
             let t_en = Instant::now();
             enrich_library_items_readonly(&mut items, &storage);
             let en_ms = t_en.elapsed().as_secs_f64() * 1000.0;
-            println!("[LIB] D:\\LIB scan={} items in {:.1}ms | enrich_readonly = {:.1}ms", items.len(), scan_ms, en_ms);
+            println!("[LIB] scan={} items in {:.1}ms | enrich_readonly = {:.1}ms", items.len(), scan_ms, en_ms);
             let mut t_ls = Vec::new();
             for q in ["chair", "sofa", "table", "floor lamp", "car", "kitchen", "bed", "door"] {
                 let t0 = Instant::now();
@@ -6732,7 +6762,9 @@ mod tests {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).parent().unwrap().to_path_buf();
         let data_dir = root.join("data");
         let models_dir = root.join("models");
-        let eval_tmp = PathBuf::from(r"D:\cargo-target\assetlens_eval\phase2_tmp");
+        let eval_tmp = std::env::var_os("ASSETLENS_TEST_OUT")
+            .map(PathBuf::from)
+            .unwrap_or_else(|| std::env::temp_dir().join("assetlens_phase2_tmp"));
         let _ = fs::remove_dir_all(&eval_tmp);
         fs::create_dir_all(&eval_tmp).unwrap();
 
