@@ -1,0 +1,32 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "AssetLens",
+  "version": "1.0.0",
+  "identifier": "com.assetlens.desktop",
+  "build": {
+    "frontendDist": "../ui"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [
+      {
+        "title": "AssetLens",
+        "width": 1400,
+        "height": 900,
+        "maximized": true,
+        "visible": false,
+        "dragDropEnabled": false,
+        "backgroundColor": "#121212"
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; style-src-attr 'unsafe-inline'; img-src 'self' data: blob: http://thumb.localhost http://libthumb.localhost thumb: libthumb:; connect-src 'self' ipc: http://ipc.localhost http://thumb.localhost http://libthumb.localhost thumb: libthumb:; font-src 'self' data:; object-src 'none'; base-uri 'self'"
+    }
+  },
+  "bundle": {
+    "active": false,
+    "icon": [
+      "icons/icon.ico"
+    ]
+  }
+}

@@ -1,0 +1,39 @@
+# Python / Virtualenv
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Build & Distribution
+dist/
+build/AssetLens/
+build/*.npz
+build/*.bak
+
+# Local Data, Sessions & Secrets
+data/
+eval_swarm/
+logs/
+*.session
+*.session-journal
+.env
+*.log
+telegram_config.json
+settings.json
+library_config.json
+
+# Large ONNX weights (>100 MB GitHub limit)
+models/*.onnx
+models/**/*.onnx
+builds/
+src-tauri/target/
+.cargo/config.toml
+debug_trace.log*
+audit_*.py
+tmp_*.log
+.agents/
+AGENTS.md
+.antigravityignore
+*.pyc
+build/work/
+*.session*

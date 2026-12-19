@@ -1,0 +1,21 @@
+{
+  "model_id": "dinov2-with-registers-large",
+  "repo": "onnx-community/dinov2-with-registers-large",
+  "onnx_file": "model.onnx",
+  "input_name": "pixel_values",
+  "output_name": "last_hidden_state",
+  "patch_output_name": "last_hidden_state",
+  "dim": 1024,
+  "input_size": 224,
+  "mean": [
+    0.485,
+    0.456,
+    0.406
+  ],
+  "std": [
+    0.229,
+    0.224,
+    0.225
+  ],
+  "num_register_tokens": 4
+}

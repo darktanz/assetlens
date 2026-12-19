@@ -1,0 +1,54 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+      - name: Run unit tests
+        run: cargo test --manifest-path src-tauri/Cargo.toml --lib --message-format=short
+      - name: Build release binary
+        run: cargo build --manifest-path src-tauri/Cargo.toml --release
+      - name: Stage binary and DirectML.dll
+        shell: pwsh
+        run: |
+          $out = "builds/current-build"
+          New-Item -ItemType Directory -Path $out -Force | Out-Null
+          Copy-Item "src-tauri/target/release/assetlens.exe" "$out/assetlens.exe" -Force
+          $dml = Get-ChildItem -Path "src-tauri/target/release" -Recurse -Filter "DirectML.dll" -ErrorAction SilentlyContinue | Select-Object -First 1
+          if (-not $dml) {
+            $dml = Get-ChildItem -Path "$env:LOCALAPPDATA/ort.pyke.io" -Recurse -Filter "DirectML.dll" -ErrorAction SilentlyContinue | Select-Object -First 1
+          }
+          if (-not $dml) {
+            throw "DirectML.dll not found in release target or ort cache."
+          }
+          Copy-Item $dml.FullName "$out/DirectML.dll" -Force
+      - name: Package portable zip and SHA256SUMS
+        shell: pwsh
+        run: ./scripts/package_portable.ps1 -BinDir "builds/current-build"
+      - name: Compute zip SHA-256
+        shell: pwsh
+        run: |
+          $zip = Get-ChildItem "builds/AssetLens-v*-win64-portable.zip" | Select-Object -First 1
+          $hash = (Get-FileHash $zip.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  $($zip.Name)" | Set-Content -Path "builds/$($zip.Name).sha256" -Encoding ascii
+      - name: Create draft GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          draft: true
+          generate_release_notes: true
+          files: |
+            builds/AssetLens-v*-win64-portable.zip
+            builds/AssetLens-v*-win64-portable.zip.sha256
