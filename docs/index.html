@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AssetLens - Local Telegram Channel &amp; 3D Asset Image Search for Windows</title>
+  <meta name="description" content="Offline Windows desktop app to search Telegram channels, 3D models, and PBR textures by image, shape, or text using CLIP, DINOv2, and BiRefNet.">
+  <link rel="canonical" href="https://darktanz.github.io/assetlens/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="AssetLens - Local Telegram Channel &amp; 3D Asset Image Search for Windows">
+  <meta property="og:description" content="Offline Windows desktop app to search Telegram channels, 3D models, and PBR textures by image, shape, or text using CLIP, DINOv2, and BiRefNet.">
+  <meta property="og:url" content="https://darktanz.github.io/assetlens/">
+  <meta property="og:image" content="https://darktanz.github.io/assetlens/assets/social-preview.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="AssetLens - Local Telegram Channel &amp; 3D Asset Image Search for Windows">
+  <meta name="twitter:description" content="Offline Windows desktop app to search Telegram channels, 3D models, and PBR textures by image, shape, or text using CLIP, DINOv2, and BiRefNet.">
+  <meta name="twitter:image" content="https://darktanz.github.io/assetlens/assets/social-preview.png">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "AssetLens",
+        "operatingSystem": "Windows 10, Windows 11 (x64)",
+        "applicationCategory": "UtilitiesApplication",
+        "softwareVersion": "1.0.0",
+        "license": "https://opensource.org/licenses/MIT",
+        "url": "https://darktanz.github.io/assetlens/",
+        "downloadUrl": "https://github.com/darktanz/assetlens/releases/download/v1.0.0/AssetLens-v1.0.0-win64-portable.zip",
+        "screenshot": "https://darktanz.github.io/assetlens/assets/search-preview.png",
+        "description": "Offline Windows desktop app to search Telegram channels, 3D models, and PBR textures by image, shape, or text using CLIP, DINOv2, and BiRefNet.",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Can I search Telegram channels by image?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. Connect your own Telegram API keys from my.telegram.org, select the channels or groups you want to index, and AssetLens builds a local searchable catalog so you can drop or paste a reference image to find matching posts."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How do I find matching 3D models or PBR textures locally?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Point AssetLens at a local folder of archives and textures in the Library tab. You can browse offline, search by keyword, and jump straight to visually similar indexed items."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does AssetLens upload my files or require a cloud account?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. AssetLens runs locally on your PC with zero telemetry and no AssetLens account. Your database, thumbnails, vector indexes, and Telegram sessions stay inside the local data folder."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How much disk space do the AI models need?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "The portable zip is about 26 MB. On first launch, download about 1.56 GB of free open-source FP16 ONNX models (CLIP ViT-L/14@336, DINOv2-with-registers-Large, and BiRefNet-Lite-512) from Settings or with scripts\\download_models.ps1."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #141414;
+      --surface: #1b1b1b;
+      --border: #2e2e2e;
+      --text: #e6e6e6;
+      --muted: #9ca3af;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --code-bg: #101010;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      line-height: 1.6;
+    }
+    a { color: #7db4ff; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    code, pre {
+      font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
+      font-size: 0.92em;
+    }
+    code {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 1px 5px;
+      word-break: break-all;
+    }
+    .wrap {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 40px 20px 64px;
+    }
+    header {
+      margin-bottom: 32px;
+    }
+    h1 {
+      margin: 0 0 10px;
+      font-size: clamp(2rem, 4vw, 2.75rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .ver {
+      font-size: 1rem;
+      font-weight: 500;
+      color: var(--muted);
+      margin-left: 8px;
+    }
+    .lead {
+      margin: 0 0 22px;
+      color: var(--muted);
+      font-size: 1.05rem;
+      max-width: 68ch;
+    }
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+    .btn {
+      display: inline-block;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      text-decoration: none;
+    }
+    .btn:hover {
+      background: #242424;
+      text-decoration: none;
+    }
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+    .shot {
+      margin: 26px 0 36px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      background: #101010;
+    }
+    .shot img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+    .shot figcaption {
+      padding: 9px 14px;
+      font-size: 0.85rem;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+    }
+    section {
+      margin: 38px 0;
+    }
+    h2 {
+      margin: 0 0 12px;
+      font-size: 1.35rem;
+      font-weight: 600;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+    }
+    ul, ol {
+      margin: 10px 0 0;
+      padding-left: 22px;
+    }
+    li {
+      margin-bottom: 8px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 18px;
+      margin-top: 12px;
+    }
+    .faq-item {
+      border-top: 1px solid var(--border);
+      padding: 14px 0;
+    }
+    .faq-item:first-of-type {
+      border-top: none;
+      padding-top: 6px;
+    }
+    .faq-item h3 {
+      margin: 0 0 6px;
+      font-size: 1rem;
+      font-weight: 600;
+    }
+    .faq-item p {
+      margin: 0;
+      color: var(--muted);
+    }
+    footer {
+      margin-top: 48px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      font-size: 0.88rem;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>AssetLens<span class="ver">v1.0.0</span></h1>
+      <p class="lead">
+        A local Windows desktop app for searching Telegram channels, 3D models, and PBR textures by image, shape, or text.
+        Indexes run offline on your GPU via ONNX DirectML with zero telemetry.
+      </p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="https://github.com/darktanz/assetlens/releases/download/v1.0.0/AssetLens-v1.0.0-win64-portable.zip">Download v1.0.0 (Windows x64)</a>
+        <a class="btn" href="https://github.com/darktanz/assetlens">View Source on GitHub</a>
+      </div>
+    </header>
+
+    <figure class="shot">
+      <img src="assets/search-preview.png" alt="AssetLens dark mode image search workspace with a reference image drop zone, category and visual engine controls, and sample 3D model cards">
+      <figcaption>Image Search workspace showing reference drop/crop controls and sample catalog results.</figcaption>
+    </figure>
+
+    <section id="what-it-does">
+      <h2>What it does</h2>
+      <ul>
+        <li><strong>Image search and cropping:</strong> Drop, paste (<code>Ctrl+V</code>), or load a reference image URL, crop to one object, and find visually similar Telegram posts.</li>
+        <li><strong>Shape similarity:</strong> Combine BiRefNet foreground cutout and DINOv2 embeddings to match silhouettes even when colors or materials differ.</li>
+        <li><strong>Hybrid text search:</strong> Pairs CLIP embeddings with SQLite FTS5 keyword search so queries like <code>oak lounge chair</code> or <code>travertine slab</code> work offline.</li>
+        <li><strong>Telegram channel sync:</strong> Connect your own API keys, pick channels or groups, and run Auto Download and Auto Analyze independently.</li>
+        <li><strong>Local library matching:</strong> Browse a local folder of 3D archives and textures offline and jump to matching catalog posts.</li>
+        <li><strong>Dark and Light themes:</strong> Toggle modes without restarting the app.</li>
+      </ul>
+    </section>
+
+    <section id="install">
+      <h2>Install (3 steps)</h2>
+      <div class="card">
+        <ol>
+          <li>
+            Download <a href="https://github.com/darktanz/assetlens/releases/download/v1.0.0/AssetLens-v1.0.0-win64-portable.zip">AssetLens-v1.0.0-win64-portable.zip</a> (25.85 MB) from the <a href="https://github.com/darktanz/assetlens/releases/tag/v1.0.0">v1.0.0 release page</a>.<br>
+            SHA-256: <code>442f6f712a132cc8100bf3e5b3071ff85ed61d3ec511242b9851b683da815bde</code>
+          </li>
+          <li>
+            Extract to a writable folder and run <code>assetlens.exe</code>. This v1.0.0 build is unsigned; verify the checksum above (and <code>SHA256SUMS.txt</code> inside the zip), then click <strong>More info -&gt; Run anyway</strong> if Windows SmartScreen prompts.
+          </li>
+          <li>
+            Open <strong>Settings</strong> (marked with a red dot when models are missing) and click <strong>Download Models</strong> to fetch about 1.56 GB of free open-source FP16 ONNX models, or run <code>scripts\download_models.ps1</code>. Keep <strong>Hardware Profile</strong> on <strong>Auto (Recommended)</strong>.
+          </li>
+        </ol>
+      </div>
+      <figure class="shot">
+        <img src="assets/settings-preview.png" alt="AssetLens Settings tab showing the first-run AI Models Required download card above the Telegram Connection section">
+        <figcaption>Settings tab on first launch with the one-click model downloader above Telegram Connection.</figcaption>
+      </figure>
+    </section>
+
+    <section id="privacy">
+      <h2>Privacy</h2>
+      <p>
+        AssetLens runs locally with zero telemetry and no cloud account. Your Telegram API keys, sessions, thumbnail packfile, SQLite database, and USearch vector indexes stay in the <code>data/</code> folder next to <code>assetlens.exe</code> (or <code>%LOCALAPPDATA%\AssetLens\data</code> if the install folder is read-only). Bring your own Telegram <code>API_ID</code> and <code>API_HASH</code> from <a href="https://my.telegram.org">my.telegram.org</a>.
+      </p>
+    </section>
+
+    <section id="limitations">
+      <h2>Limitations</h2>
+      <ul>
+        <li>Windows 10 / 11 (x64) only.</li>
+        <li>Tested primarily on NVIDIA GPUs via DirectML; other GPUs and CPU fallback may run slower.</li>
+        <li>v1.0.0 is unsigned until open-source code signing is set up.</li>
+        <li>AI model weights (~1.56 GB) are downloaded separately on first run.</li>
+      </ul>
+    </section>
+
+    <section id="faq">
+      <h2>FAQ</h2>
+      <div class="faq-item">
+        <h3>Can I search Telegram channels by image?</h3>
+        <p>Yes. Connect your own Telegram API keys from my.telegram.org, select the channels or groups you want to index, and AssetLens builds a local searchable catalog so you can drop or paste a reference image to find matching posts.</p>
+      </div>
+      <div class="faq-item">
+        <h3>How do I find matching 3D models or PBR textures locally?</h3>
+        <p>Point AssetLens at a local folder of archives and textures in the Library tab. You can browse offline, search by keyword, and jump straight to visually similar indexed items.</p>
+      </div>
+      <div class="faq-item">
+        <h3>Does AssetLens upload my files or require a cloud account?</h3>
+        <p>No. AssetLens runs locally on your PC with zero telemetry and no AssetLens account. Your database, thumbnails, vector indexes, and Telegram sessions stay inside the local data folder.</p>
+      </div>
+      <div class="faq-item">
+        <h3>How much disk space do the AI models need?</h3>
+        <p>The portable zip is about 26 MB. On first launch, download about 1.56 GB of free open-source FP16 ONNX models (CLIP ViT-L/14@336, DINOv2-with-registers-Large, and BiRefNet-Lite-512) from Settings or with <code>scripts\download_models.ps1</code>.</p>
+      </div>
+    </section>
+
+    <footer>
+      <span>MIT License. Built with Rust, Tauri v2, and ONNX Runtime.</span>
+      <span><a href="https://github.com/darktanz/assetlens">GitHub</a> &middot; <a href="https://github.com/darktanz/assetlens/releases/tag/v1.0.0">Releases</a></span>
+    </footer>
+  </div>
+</body>
+</html>

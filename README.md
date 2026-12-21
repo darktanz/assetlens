@@ -1,6 +1,8 @@
-# AssetLens
+# AssetLens: Local Telegram Channel & 3D Asset Image Search
 
 A local Windows desktop app for searching 3D models, PBR textures, and Telegram channel catalogs by image, shape, or text.
+
+Website: [https://darktanz.github.io/assetlens/](https://darktanz.github.io/assetlens/)
 
 ![AssetLens image search preview](docs/assets/search-preview.png)
 
@@ -65,6 +67,13 @@ To package a clean portable zip after building:
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\scripts\package_portable.ps1
 ```
+
+## FAQ
+
+- **Can I search Telegram channels by image?** Yes. Connect your own Telegram API keys from my.telegram.org, select channels or groups to index, and drop or paste a reference image to find visually matching posts locally.
+- **How do I match 3D models or PBR textures by photo or shape?** Use the Image Search tab with BiRefNet cutout and DINOv2 shape-only mode to match silhouettes across colors and materials, or browse local folders in the Library tab and jump to similar catalog items.
+- **Does AssetLens upload my files or require a cloud account?** No. Everything stays inside your local `data/` folder with zero telemetry and no AssetLens account.
+- **How big are the AI models and what GPU is needed?** The portable zip is about 26 MB; the optional first-run FP16 ONNX models are about 1.56 GB total. It runs through DirectML on Windows 10/11 x64 GPUs (tested primarily on NVIDIA) with CPU fallback.
 
 ## License
 
