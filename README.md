@@ -14,10 +14,10 @@ Finding a specific chair, lamp, or travertine texture across dozens of Telegram 
 
 ## Install (Windows 10 / 11 x64)
 
-1. Download `AssetLens-v1.0.0-win64-portable.zip` (~26 MB) from the [latest release](../../releases/latest).
-2. Verify the download before extracting by comparing `Get-FileHash .\AssetLens-v1.0.0-win64-portable.zip -Algorithm SHA256` against the checksum listed in the release notes.
+1. Download `AssetLens-v1.0.1-win64-portable.zip` (~26 MB) from the [latest release](../../releases/latest).
+2. Verify the download before extracting by comparing `Get-FileHash .\AssetLens-v1.0.1-win64-portable.zip -Algorithm SHA256` against the checksum listed in the release notes.
 3. Extract the zip to a writable folder (for example `C:\Apps\AssetLens`) and run `assetlens.exe`.
-   - This v1.0.0 build is unsigned. If Windows SmartScreen appears, check `SHA256SUMS.txt` first, then choose **More info -> Run anyway**.
+   - This v1.0.1 build is unsigned. If Windows SmartScreen appears, check `SHA256SUMS.txt` first, then choose **More info -> Run anyway**.
 4. Open **Settings** (a red dot appears on the Settings tab while models are missing) and click **Download Models** (~1.56 GB of free open-source ONNX models).
    - You can also run `powershell -ExecutionPolicy Bypass -File .\scripts\download_models.ps1` from the extracted folder.
 5. Keep **Hardware Profile** set to **Auto (Recommended)** so batch size and VRAM guards adjust to your GPU automatically.
@@ -44,7 +44,7 @@ Finding a specific chair, lamp, or travertine texture across dozens of Telegram 
 
 - Windows x64 only for now.
 - Tested primarily on NVIDIA GPUs via DirectML; other GPUs and CPU fallback should work but may run slower.
-- v1.0.0 is unsigned until open-source code signing is set up.
+- v1.0.1 is unsigned until open-source code signing is set up.
 - Requires your own Telegram `API_ID` and `API_HASH` from [my.telegram.org](https://my.telegram.org) to sync Telegram channels.
 - AI model weights (~1.56 GB) are downloaded separately on first run rather than bundled inside the zip.
 
