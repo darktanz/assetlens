@@ -4,6 +4,8 @@ A local Windows desktop app for searching 3D models, PBR textures, and Telegram 
 
 Website: [https://darktanz.github.io/assetlens/](https://darktanz.github.io/assetlens/)
 
+[![Listed on Rustyard](https://rustyard.store/badge.svg)](https://rustyard.store/apps/assetlens/)
+
 ![AssetLens image search preview](docs/assets/search-preview.png)
 
 [Download the latest Windows portable release](../../releases/latest)
